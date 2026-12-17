@@ -1,221 +1,162 @@
 #include "bst.h"
 
-// I.S. root boleh berisi pohon BST atau NULL.
-// F.S. root menjadi pohon BST kosong.
 void createBST(BST &root) {
     root = NULL;
 }
 
-// I.S. root adalah pohon BST dan produk menunjuk data produk yang valid.
-// F.S. Node indeks produk dimasukkan berdasarkan harga; harga sama ditempatkan ke subtree kanan.
-void insertBST(BST &root, ElmProduk *produk) {
-    if (produk != NULL) {
-        ElmBST *baru = new ElmBST;
-        baru->key = produk->info.harga;
-        baru->produk = produk;
-        baru->left = NULL;
-        baru->right = NULL;
+void insertBST(BST &root, ElmProduk *produk, ElmToko *toko) {
+    ElmBST *baru = new ElmBST;
+    baru->key = produk->info.harga;
+    baru->produk = produk;
+    baru->toko = toko;
+    baru->left = NULL;
+    baru->right = NULL;
 
-        ElmBST *p = root;
-        ElmBST *prev = NULL;
-        while (p != NULL) {
-            prev = p;
-            if (baru->key < p->key) {
-                p = p->left;
-            } else {
-                p = p->right;
-            }
-        }
-        if (prev == NULL) {
-            root = baru;
-        } else if (baru->key < prev->key) {
-            prev->left = baru;
+    ElmBST *p = root;
+    ElmBST *prev = NULL;
+    while (p != NULL) {
+        prev = p;
+        if (baru->key < p->key) {
+            p = p->left;
         } else {
-            prev->right = baru;
+            p = p->right;
         }
+    }
+    if (prev == NULL) {
+        root = baru;
+    } else if (baru->key < prev->key) {
+        prev->left = baru;
+    } else {
+        prev->right = baru;
     }
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Mengembalikan node pertama yang memiliki key harga yang dicari atau NULL.
-ElmBST* cariBSTHarga(BST root, long long harga) {
+ElmBST* cariBST(BST root, long long harga) {
     ElmBST *p = root;
-    ElmBST *hasil = NULL;
-    while (p != NULL && hasil == NULL) {
+    while (p != NULL && p->key != harga) {
         if (harga < p->key) {
             p = p->left;
-        } else if (harga > p->key) {
-            p = p->right;
         } else {
-            hasil = p;
+            p = p->right;
         }
     }
-    return hasil;
+    return p;
 }
 
-// Fungsi bantu: menghapus node BST yang menunjuk produk tertentu.
-// I.S. root adalah subtree BST.
-// F.S. Node yang menunjuk produk dihapus jika ditemukan.
-bool hapusNodeProduk(BST &root, ElmProduk *produk) {
+// Navigasi memakai key; bila key sama, node dicocokkan lewat alamat produk
+// (karena harga yang sama selalu berada di kanan).
+bool hapusBST(BST &root, ElmProduk *produk) {
     bool ditemukan = false;
     if (root != NULL) {
-        if (root->produk == produk) {
-            ElmBST *hapus = root;
-            if (root->left == NULL) {
+        if (produk->info.harga < root->key) {
+            ditemukan = hapusBST(root->left, produk);
+        } else if (root->produk != produk) {
+            ditemukan = hapusBST(root->right, produk);
+        } else {
+            if (root->left == NULL && root->right == NULL) {      // kasus daun
+                delete root;
+                root = NULL;
+            } else if (root->left == NULL) {                      // satu anak (kanan)
+                ElmBST *hapus = root;
                 root = root->right;
                 delete hapus;
-            } else if (root->right == NULL) {
+            } else if (root->right == NULL) {                     // satu anak (kiri)
+                ElmBST *hapus = root;
                 root = root->left;
                 delete hapus;
-            } else {
-                ElmBST *p = root->right;
-                while (p->left != NULL) {
-                    p = p->left;
-                }
-                ElmProduk *produkPengganti = p->produk;
-                root->produk = produkPengganti;
-                root->key = produkPengganti->info.harga;
-                hapusNodeProduk(root->right, produkPengganti);
+            } else {                                              // dua anak: ganti dgn successor
+                ElmBST *s = nodeMin(root->right);
+                root->key = s->key;
+                root->produk = s->produk;
+                root->toko = s->toko;
+                hapusBST(root->right, s->produk);
             }
             ditemukan = true;
-        } else {
-            ditemukan = hapusNodeProduk(root->left, produk);
-            if (!ditemukan) {
-                ditemukan = hapusNodeProduk(root->right, produk);
-            }
         }
     }
     return ditemukan;
 }
 
-// I.S. root adalah pohon BST dan produk menunjuk node produk yang akan dihapus.
-// F.S. Node indeks yang menunjuk produk tersebut dihapus dari BST.
-bool hapusBSTProduk(BST &root, ElmProduk *produk) {
-    return hapusNodeProduk(root, produk);
-}
-
-// I.S. root adalah pohon BST.
-// F.S. Satu node dengan key harga tersebut dihapus jika ditemukan.
-bool hapusBSTHarga(BST &root, long long harga) {
-    bool berhasil = false;
-    ElmBST *p = cariBSTHarga(root, harga);
+void tampilkanNode(ElmBST *p) {
     if (p != NULL) {
-        ElmProduk *produk = p->produk;
-        berhasil = hapusBSTProduk(root, produk);
-    }
-    return berhasil;
-}
-
-// I.S. root adalah pohon BST.
-// F.S. Semua produk dengan harga dalam rentang min sampai maks ditampilkan.
-void tampilkanRentangHargaBST(BST root, long long minHarga, long long maksHarga) {
-    if (root != NULL && minHarga <= maksHarga) {
-        if (root->key > minHarga) {
-            tampilkanRentangHargaBST(root->left, minHarga, maksHarga);
-        }
-        if (root->key >= minHarga && root->key <= maksHarga) {
-            cout << root->produk->info.kode << " | " << root->produk->info.nama
-                 << " | " << root->produk->info.kategori << " | Rp" << root->key
-                 << " | Stok: " << root->produk->info.stok << endl;
-        }
-        if (root->key <= maksHarga) {
-            tampilkanRentangHargaBST(root->right, minHarga, maksHarga);
-        }
+        cout << p->produk->info.kode << " | " << p->produk->info.nama << " | "
+             << p->produk->info.kategori << " | Rp" << p->key << " | Stok "
+             << p->produk->info.stok << " | Toko " << p->toko->info.nama
+             << " (" << p->toko->info.id << ")\n";
     }
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Produk pada traversal in-order ditampilkan dari harga kecil ke besar.
-void tampilkanInOrder(BST root) {
+void inOrder(BST root) {
     if (root != NULL) {
-        tampilkanInOrder(root->left);
-        cout << root->produk->info.kode << " | " << root->produk->info.nama
-             << " | Rp" << root->key << endl;
-        tampilkanInOrder(root->right);
+        inOrder(root->left);
+        tampilkanNode(root);
+        inOrder(root->right);
     }
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Produk pada traversal pre-order ditampilkan.
-void tampilkanPreOrder(BST root) {
+void preOrder(BST root) {
     if (root != NULL) {
-        cout << root->produk->info.kode << " | " << root->produk->info.nama
-             << " | Rp" << root->key << endl;
-        tampilkanPreOrder(root->left);
-        tampilkanPreOrder(root->right);
+        tampilkanNode(root);
+        preOrder(root->left);
+        preOrder(root->right);
     }
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Produk pada traversal post-order ditampilkan.
-void tampilkanPostOrder(BST root) {
+void postOrder(BST root) {
     if (root != NULL) {
-        tampilkanPostOrder(root->left);
-        tampilkanPostOrder(root->right);
-        cout << root->produk->info.kode << " | " << root->produk->info.nama
-             << " | Rp" << root->key << endl;
+        postOrder(root->left);
+        postOrder(root->right);
+        tampilkanNode(root);
     }
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Mengembalikan node dengan key terkecil atau NULL.
-ElmBST* nodeHargaMinimum(BST root) {
+ElmBST* nodeMin(BST root) {
     ElmBST *p = root;
-    if (p != NULL) {
-        while (p->left != NULL) {
-            p = p->left;
-        }
+    while (p != NULL && p->left != NULL) {
+        p = p->left;
     }
     return p;
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Mengembalikan node dengan key terbesar atau NULL.
-ElmBST* nodeHargaMaksimum(BST root) {
+ElmBST* nodeMax(BST root) {
     ElmBST *p = root;
-    if (p != NULL) {
-        while (p->right != NULL) {
-            p = p->right;
-        }
+    while (p != NULL && p->right != NULL) {
+        p = p->right;
     }
     return p;
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Mengembalikan tinggi pohon dalam satuan level; pohon kosong memiliki tinggi 0.
 int tinggiBST(BST root) {
-    int kiri = 0;
-    int kanan = 0;
     int hasil = 0;
     if (root != NULL) {
-        kiri = tinggiBST(root->left);
-        kanan = tinggiBST(root->right);
-        if (kiri > kanan) {
-            hasil = kiri + 1;
-        } else {
-            hasil = kanan + 1;
-        }
+        int kiri = tinggiBST(root->left);
+        int kanan = tinggiBST(root->right);
+        hasil = 1 + (kiri > kanan ? kiri : kanan);
     }
     return hasil;
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Mengembalikan jumlah seluruh node BST.
 int jumlahNodeBST(BST root) {
-    int jumlah = 0;
+    int n = 0;
     if (root != NULL) {
-        jumlah = 1 + jumlahNodeBST(root->left) + jumlahNodeBST(root->right);
+        n = 1 + jumlahNodeBST(root->left) + jumlahNodeBST(root->right);
     }
-    return jumlah;
+    return n;
 }
 
-// I.S. root adalah pohon BST.
-// F.S. Seluruh node BST dihapus dan root menjadi NULL.
-void hapusSemuaBST(BST &root) {
+int tampilkanRentang(BST root, long long minH, long long maxH) {
+    int n = 0;
     if (root != NULL) {
-        hapusSemuaBST(root->left);
-        hapusSemuaBST(root->right);
-        delete root;
-        root = NULL;
+        if (root->key > minH) {
+            n = n + tampilkanRentang(root->left, minH, maxH);
+        }
+        if (root->key >= minH && root->key <= maxH) {
+            tampilkanNode(root);
+            n = n + 1;
+        }
+        if (root->key <= maxH) {
+            n = n + tampilkanRentang(root->right, minH, maxH);
+        }
     }
+    return n;
 }

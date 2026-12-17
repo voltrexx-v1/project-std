@@ -1,31 +1,26 @@
 #ifndef FITUR_H
 #define FITUR_H
 
-#include "mll.h"
 #include "bst.h"
 
-// I.S. L dan root menyimpan data marketplace yang saling terhubung.
-// F.S. Produk dihapus dari BST dan MLL jika toko serta kode produk ditemukan.
-bool hapusProdukMarketplace(ListToko &L, BST &root, string idToko, string kodeProduk);
+// Operasi yang harus menjaga MLL dan BST tetap sinkron.
 
-// I.S. L dan root menyimpan data marketplace yang saling terhubung.
-// F.S. Semua indeks produk toko dihapus dari BST, lalu toko dan seluruh produknya dihapus dari MLL.
+// I.S. L dan root sinkron. F.S. Produk ditambahkan ke toko (insert last) dan ke BST,
+//      jika toko ada dan kode produk belum dipakai di seluruh marketplace.
+bool tambahProdukMarketplace(ListToko L, BST &root, string idToko, InfoProduk info);
+
+// I.S. L dan root sinkron. F.S. Produk dihapus dari BST dan dari child list toko.
+bool hapusProdukMarketplace(ListToko L, BST &root, string idToko, string kode);
+
+// I.S. L dan root sinkron. F.S. Semua produk toko dihapus dari BST, lalu toko dihapus dari MLL.
 bool hapusTokoMarketplace(ListToko &L, BST &root, string idToko);
 
-// I.S. L dan root menyimpan data marketplace yang saling terhubung.
-// F.S. Semua produk stok 0 pada toko terpilih dihapus dari MLL dan BST; mengembalikan jumlah yang dihapus.
-int hapusProdukStokNolMarketplace(ListToko L, BST &root, string idToko);
+// I.S. L dan root sinkron. F.S. Semua produk stok 0 milik toko dihapus dari MLL dan BST;
+//      mengembalikan jumlah produk yang dihapus.
+int hapusProdukStokNol(ListToko L, BST &root, string idToko);
 
-// I.S. L adalah list toko.
-// F.S. Mengembalikan toko dengan nilai stok tertinggi dan mengisi nilaiTerbesar.
-ElmToko* tokoNilaiStokTerbesar(ListToko L, long long &nilaiTerbesar);
-
-// I.S. root adalah BST dan L adalah list toko yang sinkron dengan BST.
-// F.S. Menampilkan produk pada rentang harga beserta toko pemiliknya.
-void tampilkanRentangHargaMarketplace(BST root, ListToko L, long long minHarga, long long maksHarga);
-
-// I.S. root adalah BST.
-// F.S. Mengembalikan jumlah produk yang harganya berada dalam rentang tersebut.
-int hitungProdukRentangBST(BST root, long long minHarga, long long maksHarga);
+// I.S. L terdefinisi. F.S. Mengembalikan toko dengan total nilai stok tertinggi (NULL jika kosong),
+//      nilaiMax berisi nilainya.
+ElmToko* tokoNilaiStokTertinggi(ListToko L, long long &nilaiMax);
 
 #endif

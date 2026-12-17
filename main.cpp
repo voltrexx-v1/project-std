@@ -1,307 +1,163 @@
 #include "fitur.h"
 
-// I.S. pilih adalah variabel untuk menerima pilihan menu.
-// F.S. Menu utama ditampilkan dan pilihan pengguna disimpan pada pilih.
-void menuUtama(int &pilih) {
-    cout << "\n============================================\n";
-    cout << "        MARKETPLACE TOKO DAN PRODUK\n";
-    cout << "============================================\n";
-    cout << "1.  Tambah toko\n";
-    cout << "2.  Tambah produk ke toko\n";
-    cout << "3.  Tampilkan semua toko dan produknya\n";
-    cout << "4.  Tampilkan produk beserta toko pemilik\n";
-    cout << "5.  Cari produk berdasarkan kode\n";
-    cout << "6.  Cari produk berdasarkan rentang harga (BST)\n";
-    cout << "7.  Tampilkan produk termurah dan termahal\n";
-    cout << "8.  Tampilkan toko dengan nilai stok tertinggi\n";
-    cout << "9.  Hapus semua produk stok 0 dari toko\n";
-    cout << "10. Hapus satu produk dari toko\n";
-    cout << "11. Hapus toko beserta seluruh produknya\n";
-    cout << "12. Cek relasi toko dengan produk\n";
-    cout << "13. Hitung jumlah produk dan pemilik produk\n";
-    cout << "14. Tampilkan traversal BST\n";
-    cout << "15. Tampilkan statistik BST\n";
-    cout << "16. Cari semua produk dengan harga tertentu\n";
-    cout << "0.  Keluar\n";
-    cout << "Pilihan: ";
+// I.S. - . F.S. Menu ditampilkan dan pilihan disimpan di pilih.
+void menu(int &pilih) {
+    cout << "\n===== MARKETPLACE TOKO & PRODUK =====\n"
+         << " --- MLL ---\n"
+         << " 1. Tambah toko (insert first)\n"
+         << " 2. Tambah produk ke toko (insert last)\n"
+         << " 3. Hapus toko beserta produknya\n"
+         << " 4. Hapus produk dari toko\n"
+         << " 5. Cari toko\n"
+         << " 6. Cari produk\n"
+         << " 7. Cek relasi toko-produk\n"
+         << " 8. Tampilkan toko beserta produknya\n"
+         << " 9. Tampilkan produk beserta tokonya\n"
+         << "10. Hitung produk suatu toko & toko pemilik produk\n"
+         << " --- BST ---\n"
+         << "11. Cari produk berdasarkan harga\n"
+         << "12. Traversal in-order / pre-order / post-order\n"
+         << "13. Harga termurah & termahal\n"
+         << "14. Tinggi pohon & jumlah node\n"
+         << " --- Fitur khusus ---\n"
+         << "15. Cari produk dalam rentang harga\n"
+         << "16. Toko dengan total nilai stok tertinggi\n"
+         << "17. Hapus semua produk stok 0 dari toko\n"
+         << " 0. Keluar\n"
+         << "Pilihan: ";
     cin >> pilih;
 }
 
-// I.S. info adalah variabel InfoToko.
-// F.S. Data toko diinputkan ke dalam info.
-void inputInfoToko(InfoToko &info) {
-    cout << "ID toko       : ";
-    cin >> info.id;
-    cout << "Nama toko     : ";
-    getline(cin >> ws, info.nama);
-    cout << "Kota          : ";
-    getline(cin >> ws, info.kota);
-    cout << "Rating (0-5)  : ";
-    cin >> info.rating;
-}
-
-// I.S. info adalah variabel InfoProduk.
-// F.S. Data produk diinputkan ke dalam info.
-void inputInfoProduk(InfoProduk &info) {
-    cout << "Kode produk   : ";
-    cin >> info.kode;
-    cout << "Nama produk   : ";
-    getline(cin >> ws, info.nama);
-    cout << "Kategori      : ";
-    getline(cin >> ws, info.kategori);
-    cout << "Harga (Rp)    : ";
-    cin >> info.harga;
-    cout << "Stok          : ";
-    cin >> info.stok;
-}
-
-// I.S. L adalah list toko dan kodeProduk adalah kode yang dicari.
-// F.S. Informasi produk serta toko pemilik ditampilkan jika produk ditemukan.
-void cariDanTampilkanProduk(ListToko L, string kodeProduk) {
-    ElmToko *toko = cariTokoPemilikProduk(L, kodeProduk);
-    if (toko != NULL) {
-        ElmProduk *produk = cariProdukDiToko(toko, kodeProduk);
-        cout << "\nProduk ditemukan.\n";
-        tampilkanInfoProduk(produk);
-        cout << "Toko pemilik: " << toko->info.nama << " (" << toko->info.id << ")\n";
-    } else {
-        cout << "Produk tidak ditemukan.\n";
-    }
-}
-
-// I.S. root adalah BST.
-// F.S. Menampilkan produk dengan harga minimum dan maksimum.
-void tampilkanMinMaksBST(BST root, ListToko L) {
-    ElmBST *min = nodeHargaMinimum(root);
-    ElmBST *maks = nodeHargaMaksimum(root);
-    if (root == NULL) {
-        cout << "BST belum memiliki produk.\n";
-    } else {
-        cout << "\nProduk termurah:\n";
-        ElmToko *tokoMin = cariTokoPemilikProduk(L, min->produk->info.kode);
-        ElmToko *tokoMaks = cariTokoPemilikProduk(L, maks->produk->info.kode);
-        cout << min->produk->info.kode << " - " << min->produk->info.nama
-             << " | Rp" << min->key;
-        if (tokoMin != NULL) {
-            cout << " | Toko: " << tokoMin->info.nama;
-        }
-        cout << endl;
-        cout << "\nProduk termahal:\n";
-        cout << maks->produk->info.kode << " - " << maks->produk->info.nama
-             << " | Rp" << maks->key;
-        if (tokoMaks != NULL) {
-            cout << " | Toko: " << tokoMaks->info.nama;
-        }
-        cout << endl;
-    }
-}
-
-// I.S. root adalah BST.
-// F.S. Menampilkan tinggi pohon dan jumlah node BST.
-void tampilkanStatistikBST(BST root) {
-    cout << "Jumlah node BST : " << jumlahNodeBST(root) << endl;
-    cout << "Tinggi BST      : " << tinggiBST(root) << " level" << endl;
-}
-
-// I.S. root adalah BST.
-// F.S. Menampilkan traversal in-order, pre-order, dan post-order.
-void tampilkanSemuaTraversal(BST root) {
-    cout << "\nIN-ORDER (harga kecil ke besar):\n";
-    if (root == NULL) {
-        cout << "BST kosong.\n";
-    } else {
-        tampilkanInOrder(root);
-    }
-    cout << "\nPRE-ORDER:\n";
-    if (root == NULL) {
-        cout << "BST kosong.\n";
-    } else {
-        tampilkanPreOrder(root);
-    }
-    cout << "\nPOST-ORDER:\n";
-    if (root == NULL) {
-        cout << "BST kosong.\n";
-    } else {
-        tampilkanPostOrder(root);
-    }
-}
-
-// I.S. Belum ada struktur data marketplace yang diinisialisasi.
-// F.S. Program menu dijalankan, seluruh data digunakan, lalu memori dibersihkan.
 int main() {
     ListToko L;
     BST root;
     int pilih = -1;
-
     createListToko(L);
     createBST(root);
 
     while (pilih != 0) {
-        menuUtama(pilih);
+        menu(pilih);
 
         if (pilih == 1) {
-            InfoToko info;
-            inputInfoToko(info);
-            if (info.rating >= 0 && info.rating <= 5) {
-                if (tambahToko(L, info)) {
-                    cout << "Toko berhasil ditambahkan.\n";
-                } else {
-                    cout << "Gagal: ID toko sudah digunakan.\n";
-                }
-            } else {
-                cout << "Rating harus berada pada rentang 0 sampai 5.\n";
-            }
+            InfoToko t;
+            cout << "ID toko: "; cin >> t.id;
+            cout << "Nama   : "; getline(cin >> ws, t.nama);
+            cout << "Kota   : "; getline(cin >> ws, t.kota);
+            cout << "Rating : "; cin >> t.rating;
+            if (insertFirstToko(L, t)) cout << "Toko ditambahkan.\n";
+            else cout << "Gagal: ID toko sudah dipakai.\n";
+
         } else if (pilih == 2) {
             string idToko;
-            InfoProduk info;
-            cout << "Masukkan ID toko tujuan: ";
-            cin >> idToko;
-            if (cariToko(L, idToko) != NULL) {
-                inputInfoProduk(info);
-                if (info.harga >= 0 && info.stok >= 0) {
-                    if (tambahProdukKeToko(L, idToko, info)) {
-                        ElmToko *toko = cariToko(L, idToko);
-                        ElmProduk *produk = cariProdukDiToko(toko, info.kode);
-                        insertBST(root, produk);
-                        cout << "Produk berhasil ditambahkan ke MLL dan BST.\n";
-                    } else {
-                        cout << "Gagal: kode produk sudah digunakan atau produk tidak dapat ditambahkan.\n";
-                    }
-                } else {
-                    cout << "Harga dan stok tidak boleh bernilai negatif.\n";
-                }
-            } else {
-                cout << "Toko tidak ditemukan. Tambahkan toko terlebih dahulu.\n";
-            }
+            InfoProduk p;
+            cout << "ID toko tujuan: "; cin >> idToko;
+            cout << "Kode     : "; cin >> p.kode;
+            cout << "Nama     : "; getline(cin >> ws, p.nama);
+            cout << "Kategori : "; getline(cin >> ws, p.kategori);
+            cout << "Harga    : "; cin >> p.harga;
+            cout << "Stok     : "; cin >> p.stok;
+            if (p.harga < 0 || p.stok < 0) cout << "Harga/stok tidak boleh negatif.\n";
+            else if (tambahProdukMarketplace(L, root, idToko, p)) cout << "Produk ditambahkan ke MLL dan BST.\n";
+            else cout << "Gagal: toko tidak ada atau kode produk sudah dipakai.\n";
+
         } else if (pilih == 3) {
-            tampilkanTokoDanProduk(L);
+            string idToko;
+            cout << "ID toko: "; cin >> idToko;
+            if (hapusTokoMarketplace(L, root, idToko)) cout << "Toko & seluruh produknya dihapus.\n";
+            else cout << "Toko tidak ditemukan.\n";
+
         } else if (pilih == 4) {
-            tampilkanProdukDanPemilik(L);
+            string idToko, kode;
+            cout << "ID toko: "; cin >> idToko;
+            cout << "Kode produk: "; cin >> kode;
+            if (hapusProdukMarketplace(L, root, idToko, kode)) cout << "Produk dihapus.\n";
+            else cout << "Produk tidak ditemukan di toko tersebut.\n";
+
         } else if (pilih == 5) {
-            string kodeProduk;
-            cout << "Kode produk yang dicari: ";
-            cin >> kodeProduk;
-            cariDanTampilkanProduk(L, kodeProduk);
+            string idToko;
+            cout << "ID toko: "; cin >> idToko;
+            ElmToko *t = cariToko(L, idToko);
+            if (t != NULL) cout << t->info.id << " | " << t->info.nama << " | " << t->info.kota
+                                << " | Rating " << t->info.rating << endl;
+            else cout << "Toko tidak ditemukan.\n";
+
         } else if (pilih == 6) {
-            long long minHarga;
-            long long maksHarga;
-            cout << "Harga minimum: ";
-            cin >> minHarga;
-            cout << "Harga maksimum: ";
-            cin >> maksHarga;
-            if (minHarga <= maksHarga && minHarga >= 0) {
-                int jumlah = hitungProdukRentangBST(root, minHarga, maksHarga);
-                if (jumlah == 0) {
-                    cout << "Tidak ada produk pada rentang harga tersebut.\n";
-                } else {
-                    cout << "\nProduk pada rentang Rp" << minHarga << " sampai Rp" << maksHarga << ":\n";
-                    tampilkanRentangHargaMarketplace(root, L, minHarga, maksHarga);
-                }
-            } else {
-                cout << "Rentang harga tidak valid.\n";
-            }
+            string kode;
+            cout << "Kode produk: "; cin >> kode;
+            ElmToko *t = cariTokoPemilik(L, kode);
+            if (t != NULL) {
+                ElmProduk *p = cariProduk(t, kode);
+                cout << p->info.kode << " | " << p->info.nama << " | " << p->info.kategori
+                     << " | Rp" << p->info.harga << " | Stok " << p->info.stok
+                     << " | Toko " << t->info.nama << " (" << t->info.id << ")\n";
+            } else cout << "Produk tidak ditemukan.\n";
+
         } else if (pilih == 7) {
-            tampilkanMinMaksBST(root, L);
+            string idToko, kode;
+            cout << "ID toko: "; cin >> idToko;
+            cout << "Kode produk: "; cin >> kode;
+            if (cekRelasi(L, idToko, kode)) cout << "Berelasi.\n";
+            else cout << "Tidak berelasi.\n";
+
         } else if (pilih == 8) {
-            long long nilaiTerbesar = 0;
-            ElmToko *toko = tokoNilaiStokTerbesar(L, nilaiTerbesar);
-            if (toko == NULL) {
-                cout << "Belum ada toko di marketplace.\n";
-            } else {
-                cout << "Toko dengan total nilai stok tertinggi:\n";
-                cout << "ID Toko : " << toko->info.id << endl;
-                cout << "Nama    : " << toko->info.nama << endl;
-                cout << "Nilai   : Rp" << nilaiTerbesar << endl;
-            }
+            tampilkanTokoDanProduk(L);
+
         } else if (pilih == 9) {
-            string idToko;
-            cout << "ID toko yang akan dibersihkan: ";
-            cin >> idToko;
-            if (cariToko(L, idToko) != NULL) {
-                int jumlah = hapusProdukStokNolMarketplace(L, root, idToko);
-                cout << jumlah << " produk stok 0 berhasil dihapus dari MLL dan BST.\n";
-            } else {
-                cout << "Toko tidak ditemukan.\n";
-            }
+            tampilkanProdukDanToko(L);
+
         } else if (pilih == 10) {
-            string idToko;
-            string kodeProduk;
-            cout << "ID toko       : ";
-            cin >> idToko;
-            cout << "Kode produk   : ";
-            cin >> kodeProduk;
-            if (hapusProdukMarketplace(L, root, idToko, kodeProduk)) {
-                cout << "Produk berhasil dihapus dari MLL dan BST.\n";
-            } else {
-                cout << "Produk tidak ditemukan atau indeks BST tidak tersedia.\n";
-            }
+            string idToko, kode;
+            cout << "ID toko: "; cin >> idToko;
+            cout << "Kode produk: "; cin >> kode;
+            ElmToko *t = cariToko(L, idToko);
+            if (t != NULL) cout << "Jumlah produk toko " << idToko << ": " << hitungProdukToko(t) << endl;
+            else cout << "Toko tidak ditemukan.\n";
+            cout << "Jumlah toko pemilik produk " << kode << ": " << hitungTokoPemilik(L, kode) << endl;
+
         } else if (pilih == 11) {
-            string idToko;
-            cout << "ID toko yang akan dihapus: ";
-            cin >> idToko;
-            if (hapusTokoMarketplace(L, root, idToko)) {
-                cout << "Toko beserta seluruh produknya berhasil dihapus.\n";
-            } else {
-                cout << "Toko tidak ditemukan.\n";
-            }
-        } else if (pilih == 12) {
-            string idToko;
-            string kodeProduk;
-            cout << "ID toko       : ";
-            cin >> idToko;
-            cout << "Kode produk   : ";
-            cin >> kodeProduk;
-            if (cekRelasiTokoProduk(L, idToko, kodeProduk)) {
-                cout << "Produk tersebut berelasi dengan toko yang dipilih.\n";
-            } else {
-                cout << "Produk tersebut tidak berelasi dengan toko yang dipilih.\n";
-            }
-        } else if (pilih == 13) {
-            string idToko;
-            string kodeProduk;
-            cout << "ID toko       : ";
-            cin >> idToko;
-            cout << "Kode produk   : ";
-            cin >> kodeProduk;
-            ElmToko *toko = cariToko(L, idToko);
-            if (toko != NULL) {
-                cout << "Jumlah produk pada toko " << idToko << " : "
-                     << hitungProdukDalamToko(toko) << endl;
-            } else {
-                cout << "Toko tidak ditemukan.\n";
-            }
-            cout << "Jumlah toko pemilik produk " << kodeProduk << " : "
-                 << hitungTokoPemilikProduk(L, kodeProduk) << endl;
-        } else if (pilih == 14) {
-            tampilkanSemuaTraversal(root);
-        } else if (pilih == 15) {
-            tampilkanStatistikBST(root);
-        } else if (pilih == 16) {
             long long harga;
-            cout << "Harga produk yang dicari: ";
-            cin >> harga;
-            if (harga >= 0) {
-                int jumlah = hitungProdukRentangBST(root, harga, harga);
-                if (jumlah == 0) {
-                    cout << "Tidak ada produk dengan harga tersebut.\n";
-                } else {
-                    cout << "Produk dengan harga Rp" << harga << ":\n";
-                    tampilkanRentangHargaMarketplace(root, L, harga, harga);
-                }
-            } else {
-                cout << "Harga tidak boleh negatif.\n";
+            cout << "Harga: "; cin >> harga;
+            ElmBST *n = cariBST(root, harga);
+            if (n != NULL) tampilkanNode(n);
+            else cout << "Tidak ada produk dengan harga tersebut.\n";
+
+        } else if (pilih == 12) {
+            cout << "\nIN-ORDER:\n";   inOrder(root);
+            cout << "\nPRE-ORDER:\n";  preOrder(root);
+            cout << "\nPOST-ORDER:\n"; postOrder(root);
+
+        } else if (pilih == 13) {
+            if (root == NULL) cout << "BST kosong.\n";
+            else {
+                cout << "Termurah : "; tampilkanNode(nodeMin(root));
+                cout << "Termahal : "; tampilkanNode(nodeMax(root));
             }
+
+        } else if (pilih == 14) {
+            cout << "Tinggi BST  : " << tinggiBST(root) << endl;
+            cout << "Jumlah node : " << jumlahNodeBST(root) << endl;
+
+        } else if (pilih == 15) {
+            long long a, b;
+            cout << "Harga minimum: "; cin >> a;
+            cout << "Harga maksimum: "; cin >> b;
+            if (tampilkanRentang(root, a, b) == 0) cout << "Tidak ada produk pada rentang tersebut.\n";
+
+        } else if (pilih == 16) {
+            long long nilai;
+            ElmToko *t = tokoNilaiStokTertinggi(L, nilai);
+            if (t != NULL) cout << t->info.id << " | " << t->info.nama << " | Total nilai stok Rp" << nilai << endl;
+            else cout << "Belum ada toko.\n";
+
+        } else if (pilih == 17) {
+            string idToko;
+            cout << "ID toko: "; cin >> idToko;
+            if (cariToko(L, idToko) == NULL) cout << "Toko tidak ditemukan.\n";
+            else cout << hapusProdukStokNol(L, root, idToko) << " produk stok 0 dihapus (MLL & BST).\n";
+
         } else if (pilih != 0) {
-            cout << "Pilihan menu tidak tersedia.\n";
+            cout << "Pilihan tidak tersedia.\n";
         }
     }
-
-    // Membersihkan BST lebih dahulu agar tidak ada pointer indeks yang tertinggal.
-    hapusSemuaBST(root);
-    while (L != NULL) {
-        string idToko = L->info.id;
-        hapusTokoDariList(L, idToko);
-    }
-    cout << "Program selesai.\n";
     return 0;
 }
