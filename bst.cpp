@@ -1,75 +1,65 @@
 #include "bst.h"
 
 void createBST(BST &root) {
-    root = NULL;
+    root = nullptr;
 }
 
-void insertBST(BST &root, ElmProduk *produk, ElmToko *toko) {
-    ElmBST *baru = new ElmBST;
-    baru->key = produk->info.harga;
-    baru->produk = produk;
-    baru->toko = toko;
-    baru->left = NULL;
-    baru->right = NULL;
-
-    ElmBST *p = root;
-    ElmBST *prev = NULL;
-    while (p != NULL) {
-        prev = p;
-        if (baru->key < p->key) {
-            p = p->left;
+void insertBST(BST &root, adrProduk produk, adrToko toko) {
+    if (produk != nullptr && toko != nullptr) {
+        if (root == nullptr) {
+            root = new ElmBST;
+            root->key = produk->info.harga;
+            root->produk = produk;
+            root->toko = toko;
+            root->left = nullptr;
+            root->right = nullptr;
+        } else if (produk->info.harga < root->key) {
+            insertBST(root->left, produk, toko);
         } else {
-            p = p->right;
+            insertBST(root->right, produk, toko);
         }
     }
-    if (prev == NULL) {
-        root = baru;
-    } else if (baru->key < prev->key) {
-        prev->left = baru;
-    } else {
-        prev->right = baru;
-    }
 }
 
-ElmBST* cariBST(BST root, long long harga) {
-    ElmBST *p = root;
-    while (p != NULL && p->key != harga) {
-        if (harga < p->key) {
-            p = p->left;
+ElmBST* cariBST(BST root, double harga) {
+    ElmBST *hasil = nullptr;
+    if (root != nullptr) {
+        if (harga == root->key) {
+            hasil = root;
+        } else if (harga < root->key) {
+            hasil = cariBST(root->left, harga);
         } else {
-            p = p->right;
+            hasil = cariBST(root->right, harga);
         }
     }
-    return p;
+    return hasil;
 }
 
-// Navigasi memakai key; bila key sama, node dicocokkan lewat alamat produk
-// (karena harga yang sama selalu berada di kanan).
-bool hapusBST(BST &root, ElmProduk *produk) {
+bool hapusBST(BST &root, adrProduk produk) {
     bool ditemukan = false;
-    if (root != NULL) {
+    if (root != nullptr && produk != nullptr) {
         if (produk->info.harga < root->key) {
             ditemukan = hapusBST(root->left, produk);
         } else if (root->produk != produk) {
             ditemukan = hapusBST(root->right, produk);
         } else {
-            if (root->left == NULL && root->right == NULL) {      // kasus daun
+            if (root->left == nullptr && root->right == nullptr) {
                 delete root;
-                root = NULL;
-            } else if (root->left == NULL) {                      // satu anak (kanan)
+                root = nullptr;
+            } else if (root->left == nullptr) {
                 ElmBST *hapus = root;
                 root = root->right;
                 delete hapus;
-            } else if (root->right == NULL) {                     // satu anak (kiri)
+            } else if (root->right == nullptr) {
                 ElmBST *hapus = root;
                 root = root->left;
                 delete hapus;
-            } else {                                              // dua anak: ganti dgn successor
-                ElmBST *s = nodeMin(root->right);
-                root->key = s->key;
-                root->produk = s->produk;
-                root->toko = s->toko;
-                hapusBST(root->right, s->produk);
+            } else {
+                ElmBST *successor = nodeMin(root->right);
+                root->key = successor->key;
+                root->produk = successor->produk;
+                root->toko = successor->toko;
+                hapusBST(root->right, successor->produk);
             }
             ditemukan = true;
         }
@@ -77,17 +67,36 @@ bool hapusBST(BST &root, ElmProduk *produk) {
     return ditemukan;
 }
 
+void cetakHarga(double nilai) {
+    ios::fmtflags flagsLama = cout.flags();
+    streamsize presisiLama = cout.precision();
+    cout.setf(ios::fixed);
+    if (nilai >= -9000000000000000000.0 && nilai <= 9000000000000000000.0
+        && nilai == static_cast<long long>(nilai)) {
+        cout.precision(0);
+    } else {
+        cout.precision(2);
+    }
+    cout << nilai;
+    cout.flags(flagsLama);
+    cout.precision(presisiLama);
+}
+
 void tampilkanNode(ElmBST *p) {
-    if (p != NULL) {
-        cout << p->produk->info.kode << " | " << p->produk->info.nama << " | "
-             << p->produk->info.kategori << " | Rp" << p->key << " | Stok "
-             << p->produk->info.stok << " | Toko " << p->toko->info.nama
+    if (p != nullptr && p->produk != nullptr && p->toko != nullptr) {
+        cout << "Kode: " << p->produk->info.kode
+             << " | Nama: " << p->produk->info.nama
+             << " | Kategori: " << p->produk->info.kategori
+             << " | Harga: Rp";
+        cetakHarga(p->key);
+        cout << " | Stok: " << p->produk->info.stok
+             << " | Toko: " << p->toko->info.nama
              << " (" << p->toko->info.id << ")\n";
     }
 }
 
 void inOrder(BST root) {
-    if (root != NULL) {
+    if (root != nullptr) {
         inOrder(root->left);
         tampilkanNode(root);
         inOrder(root->right);
@@ -95,7 +104,7 @@ void inOrder(BST root) {
 }
 
 void preOrder(BST root) {
-    if (root != NULL) {
+    if (root != nullptr) {
         tampilkanNode(root);
         preOrder(root->left);
         preOrder(root->right);
@@ -103,7 +112,7 @@ void preOrder(BST root) {
 }
 
 void postOrder(BST root) {
-    if (root != NULL) {
+    if (root != nullptr) {
         postOrder(root->left);
         postOrder(root->right);
         tampilkanNode(root);
@@ -111,42 +120,46 @@ void postOrder(BST root) {
 }
 
 ElmBST* nodeMin(BST root) {
-    ElmBST *p = root;
-    while (p != NULL && p->left != NULL) {
-        p = p->left;
+    ElmBST *hasil = root;
+    if (root != nullptr && root->left != nullptr) {
+        hasil = nodeMin(root->left);
     }
-    return p;
+    return hasil;
 }
 
 ElmBST* nodeMax(BST root) {
-    ElmBST *p = root;
-    while (p != NULL && p->right != NULL) {
-        p = p->right;
+    ElmBST *hasil = root;
+    if (root != nullptr && root->right != nullptr) {
+        hasil = nodeMax(root->right);
     }
-    return p;
+    return hasil;
 }
 
 int tinggiBST(BST root) {
     int hasil = 0;
-    if (root != NULL) {
+    if (root != nullptr) {
         int kiri = tinggiBST(root->left);
         int kanan = tinggiBST(root->right);
-        hasil = 1 + (kiri > kanan ? kiri : kanan);
+        if (kiri > kanan) {
+            hasil = 1 + kiri;
+        } else {
+            hasil = 1 + kanan;
+        }
     }
     return hasil;
 }
 
 int jumlahNodeBST(BST root) {
     int n = 0;
-    if (root != NULL) {
+    if (root != nullptr) {
         n = 1 + jumlahNodeBST(root->left) + jumlahNodeBST(root->right);
     }
     return n;
 }
 
-int tampilkanRentang(BST root, long long minH, long long maxH) {
+int tampilkanRentang(BST root, double minH, double maxH) {
     int n = 0;
-    if (root != NULL) {
+    if (root != nullptr) {
         if (root->key > minH) {
             n = n + tampilkanRentang(root->left, minH, maxH);
         }
@@ -159,4 +172,24 @@ int tampilkanRentang(BST root, long long minH, long long maxH) {
         }
     }
     return n;
+}
+
+int tampilkanHargaSama(BST root, double harga) {
+    int jumlah = 0;
+    ElmBST *p = cariBST(root, harga);
+    while (p != nullptr) {
+        tampilkanNode(p);
+        jumlah = jumlah + 1;
+        p = cariBST(p->right, harga);
+    }
+    return jumlah;
+}
+
+void hapusSemuaBST(BST &root) {
+    if (root != nullptr) {
+        hapusSemuaBST(root->left);
+        hapusSemuaBST(root->right);
+        delete root;
+        root = nullptr;
+    }
 }
